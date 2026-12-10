@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AALKC Docs</title>
+  <link rel="icon" href="assets/riyal.svg">
+  <link rel="stylesheet" href="css/doc.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="brand" onclick="location.hash='#/'"><b>AALKC</b><span>Business Documents</span></div>
+    <nav class="side-nav">
+      <a href="#/" data-nav="home">Home</a>
+      <a href="#/saved" data-nav="saved">Saved documents</a>
+      <a href="#/company" data-nav="company">Company profile</a>
+    </nav>
+    <input class="search" id="search" type="search" placeholder="Find a document type…" aria-label="Find a document type">
+    <nav class="doc-list" id="doclist"></nav>
+  </aside>
+  <main id="main">
+    <div class="topbar" id="topbar"></div>
+    <div class="view" id="view"></div>
+  </main>
+  <script src="assets/vendor/qrcode.js"></script>
+  <script src="js/schema.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
