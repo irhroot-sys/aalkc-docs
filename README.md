@@ -25,9 +25,15 @@ There is nothing to install and no server. Open `index.html` in Safari or Chrome
 - **Letterhead and signature**: each document can be printed on the AALKC letterhead artwork or without it (for pre-printed paper), with or without the company signature and stamp band.
 - **Bilingual**: document titles, section headings, field labels and table headers are English and Arabic. Clause text is English.
 
+## Page sizes
+
+Each document type has its own default size: A5 portrait for receipt and payment vouchers, payslips and delivery notes; A4 landscape for the company profile, payroll register, general ledger, budget plan and packing list; A4 portrait for everything else. Any document can be switched to A4, A5 or US Letter, portrait or landscape, under **Document › Page size**.
+
+The letterhead is drawn from three pieces cut from the original artwork (`assets/lh-header.svg`, `lh-watermark.svg`, `lh-footer.svg`), so every size keeps the same header, centre watermark and contact footer: header and watermark scale with the page's short side, the footer band spans the full width. On A5 pages the content is set slightly smaller to fit.
+
 ## Printing and PDF
 
-Click **Print / Save PDF**, then in the print dialog choose paper size **A4**, margins **None** and scale **100%**. In Safari choose **PDF › Save as PDF**; in Chrome choose **Save as PDF** as the destination. The file name defaults to the document number and type.
+Click **Print / Save PDF**. The page size is sent to the print dialog automatically; keep margins **None** and scale **100%**. In Safari choose **PDF › Save as PDF**; in Chrome choose **Save as PDF** as the destination. The file name defaults to the document number and type.
 
 ## Backup
 
@@ -42,7 +48,7 @@ css/doc.css         A4 document and print styles
 js/schema.js        the 48 document definitions (fields, tables, clauses, formulas)
 js/render.js        calculations, rendering, A4 pagination, ZATCA QR
 js/app.js           routing, storage, forms, preview, backup
-assets/             letterhead, fonts (Barlow, Noto Kufi Arabic), riyal symbol, QR library (MIT)
+assets/             letterhead pieces, fonts (Barlow, Noto Kufi Arabic), riyal symbol, QR library (MIT)
 tests/smoke.js      opens every document type and checks for errors and page overflow
 ```
 

@@ -11,10 +11,14 @@
   font: 11.5px/1.45 Barlow, 'Noto Kufi Arabic', system-ui, sans-serif; color: var(--ink);
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
-.page .lh { position: absolute; inset: 0; width: 794px; height: 1123px; z-index: 0; pointer-events: none; }
-.page .pg-body { position: absolute; left: 48px; right: 48px; top: 190px; bottom: 150px; overflow: hidden; z-index: 1; }
-.page.has-auth .pg-body { bottom: 268px; }
-.page .pg-num { position: absolute; right: 48px; bottom: 124px; font-size: 9px; color: var(--muted); letter-spacing: .4px; z-index: 1; }
+.page { --s: 1; --cz: 1; --hh: 166.67px; --fh: 105px; --mx: calc(48px * var(--s)); }
+.page .lh-h, .page .lh-w, .page .lh-f { position: absolute; z-index: 0; pointer-events: none; height: auto; }
+.page .lh-h { left: 0; top: 0; width: calc(794px * var(--s)); }
+.page .lh-w { left: 50%; top: 53%; width: calc(527.33px * var(--s)); transform: translate(-50%, -50%); }
+.page .lh-f { left: 0; bottom: 0; width: 100%; }
+.page .pg-body { position: absolute; left: var(--mx); right: var(--mx); top: calc(var(--hh) + 24px * var(--s)); bottom: calc(var(--fh) + 40px * var(--s)); overflow: hidden; z-index: 1; }
+.page .pg-in { zoom: var(--cz); }
+.page .pg-num { position: absolute; right: var(--mx); bottom: calc(var(--fh) + 14px * var(--s)); font-size: 9px; color: var(--muted); letter-spacing: .4px; z-index: 1; }
 .page .ar, .page [lang=ar] { font-family: 'Noto Kufi Arabic', Barlow, sans-serif; }
 .page p { margin: 0 0 8px; }
 .page .blk { margin-bottom: 10px; }
@@ -108,14 +112,15 @@
 .page .sigs { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 22px; margin-top: 12px; }
 .page .sig-h { font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--navy); display: flex; justify-content: space-between; gap: 6px; }
 .page .sig-h .ar { letter-spacing: 0; text-transform: none; }
-.page .sig-space { height: 50px; position: relative; }
+.page .sig-space { height: 44px; position: relative; }
 .page .sig-space .s-img { position: absolute; left: 0; bottom: 2px; max-height: 52px; max-width: 60%; }
 .page .sig-space .st-img { position: absolute; right: 0; bottom: -6px; max-height: 66px; max-width: 45%; opacity: .92; }
 .page .sig-line { border-top: 1px solid var(--navy); font-size: 8.5px; color: var(--muted); padding-top: 2px; }
 .page .sig-name, .page .sig-by, .page .sig-date { font-size: 10.5px; margin-top: 3px; }
 
 /* company authorization band (last page) */
-.page .auth { position: absolute; left: 48px; right: 48px; bottom: 152px; height: 104px; display: flex; justify-content: space-between; align-items: flex-end; z-index: 1; background: #fff; border-top: 1px solid var(--silver); padding-top: 6px; }
+.page .auth-wrap { position: absolute; left: var(--mx); right: var(--mx); bottom: calc(var(--fh) + 38px * var(--s)); z-index: 1; }
+.page .auth { zoom: var(--cz); display: flex; justify-content: space-between; align-items: flex-end; background: #fff; border-top: 1px solid var(--silver); padding-top: 6px; }
 .page .auth-for { font-size: 8.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--navy); display: flex; gap: 14px; }
 .page .auth-for .ar { letter-spacing: 0; text-transform: none; }
 .page .auth-sig { height: 46px; }
@@ -124,9 +129,7 @@
 .page .auth-title { font-size: 9.5px; color: var(--muted); }
 .page .auth-r img { max-height: 92px; max-width: 150px; }
 
-@page { size: A4; margin: 0; }
 @media print {
-  .page { width: 210mm; height: 296.5mm; break-after: page; page-break-after: always; box-shadow: none !important; margin: 0 !important; zoom: 1 !important; }
-  .page .lh { width: 210mm; height: 297mm; }
+  .page { width: var(--pw) !important; height: var(--ph) !important; break-after: page; page-break-after: always; box-shadow: none !important; margin: 0 !important; zoom: 1 !important; }
   .page:last-child { break-after: auto; page-break-after: auto; }
 }

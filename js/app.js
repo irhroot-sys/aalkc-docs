@@ -202,6 +202,7 @@
     let h = '';
     const hasNo = def.blocks.some((b) => b.fields && b.fields.some((f) => f.k === 'no'));
     h += fs('Document', 'المستند', `${hasNo ? '' : `<label class="fld"><span>Document No.</span><input data-k="no" value="${esc(d.no)}"></label>`}
+      <label class="fld"><span>Page size</span><select data-k="_size" aria-label="Page size">${Object.entries(A.SIZES).map(([k, z]) => `<option value="${k}"${(d._size || def.size) === k ? ' selected' : ''}>${esc(z.label)}${k === def.size ? ' (default)' : ''}</option>`).join('')}</select></label>
       <label class="chk"><input type="checkbox" data-opt="_letterhead"${d._letterhead ? ' checked' : ''}> Print on AALKC letterhead</label>
       <label class="chk"><input type="checkbox" data-opt="_auth"${d._auth ? ' checked' : ''}> Company signature &amp; stamp${company.signatureImg || company.stampImg ? '' : ' <a href="#/company">(add images)</a>'}</label>`);
     def.blocks.forEach((b) => {
@@ -267,7 +268,8 @@
 
   function applyZoom() {
     const pages = $('#pages'), prev = $('#preview'); if (!pages) return;
-    const z = zoom === 'fit' ? Math.min(1, (prev.clientWidth - 44) / 794) : parseFloat(zoom);
+    const first = pages.querySelector('.page'); const w = first ? first.offsetWidth : 794;
+    const z = zoom === 'fit' ? Math.min(1, (prev.clientWidth - 44) / w) : parseFloat(zoom);
     pages.style.zoom = z;
   }
   function renderPreview() {
@@ -275,7 +277,7 @@
     const def = byId[current.type]; const d = current.data;
     const pages = $('#pages'); if (!pages) return;
     pages.style.zoom = 1;
-    A.paginate(pages, A.renderBlocks(def, d, company), { letterhead: d._letterhead, auth: d._auth, company, no: d.no });
+    A.paginate(pages, A.renderBlocks(def, d, company), { letterhead: d._letterhead, auth: d._auth, size: d._size || def.size, company, no: d.no });
     applyZoom();
   }
   function printDoc() {

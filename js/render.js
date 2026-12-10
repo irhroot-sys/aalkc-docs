@@ -3,7 +3,17 @@
   'use strict';
   const A = window.AALKC;
   const n = A.num;
-  const PAGE_H = 1123;
+  // Page sizes in CSS px at 96 dpi. The letterhead is drawn from three pieces
+  // (header, watermark, footer) so it fits any size: header and watermark scale
+  // with the short side, the footer band spans the full page width.
+  const SIZES = {
+    A4: { label: 'A4 portrait', w: 794, h: 1123, mm: [210, 297] },
+    A4L: { label: 'A4 landscape', w: 1123, h: 794, mm: [297, 210] },
+    A5: { label: 'A5 portrait', w: 559, h: 794, mm: [148, 210] },
+    A5L: { label: 'A5 landscape', w: 794, h: 559, mm: [210, 148] },
+    Letter: { label: 'US Letter portrait', w: 816, h: 1056, mm: [215.9, 279.4] },
+    LetterL: { label: 'US Letter landscape', w: 1056, h: 816, mm: [279.4, 215.9] },
+  };
 
   // ---- formatting ---------------------------------------------------------
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -72,7 +82,7 @@
   }
   function blankRow(cols) { const r = {}; cols.forEach((c) => { if (c.def !== undefined) r[c.k] = c.def; }); return r; }
   function newData(def, company, autoNo) {
-    const d = { _letterhead: true, _auth: !!def.auth };
+    const d = { _letterhead: true, _auth: !!def.auth, _size: def.size || 'A4' };
     const fields = (fs) => fs.forEach((f) => { d[f.k] = resolveDefault(f.def, company, autoNo); });
     def.blocks.forEach((b) => {
       if (b.fields) fields(b.fields);
@@ -263,17 +273,25 @@
   // ---- pagination ---------------------------------------------------------
   function paginate(container, html, opts) {
     container.innerHTML = '';
+    const sz = SIZES[opts.size] || SIZES.A4;
+    const sc = Math.min(sz.w, sz.h) / 794;          // letterhead scale
+    const cz = sc < 0.9 ? 0.8 : 1;                  // content zoom on small pages
+    const hh = 166.67 * sc, fh = 105 * sz.w / 794;  // header / footer heights
+    let ps = document.getElementById('aalkc-page-size');
+    if (!ps) { ps = document.createElement('style'); ps.id = 'aalkc-page-size'; document.head.appendChild(ps); }
+    ps.textContent = `@page { size: ${sz.mm[0]}mm ${sz.mm[1]}mm; margin: 0; }`;
     const src = document.createElement('div'); src.innerHTML = html;
     const pages = [];
     const newPage = () => {
       const pg = document.createElement('div');
       pg.className = 'page';
-      pg.innerHTML = `${opts.letterhead ? '<img class="lh" src="assets/letterhead.svg" alt="">' : ''}<div class="pg-body"></div><div class="pg-num"></div>`;
+      pg.style.cssText = `width:${sz.w}px;height:${sz.h}px;--pw:${sz.mm[0]}mm;--ph:${sz.mm[1] - 0.5}mm;--s:${sc};--cz:${cz};--hh:${hh}px;--fh:${fh}px`;
+      pg.innerHTML = `${opts.letterhead ? '<img class="lh-h" src="assets/lh-header.svg" alt=""><img class="lh-w" src="assets/lh-watermark.svg" alt=""><img class="lh-f" src="assets/lh-footer.svg" alt="">' : ''}<div class="pg-body"><div class="pg-in"></div></div><div class="pg-num"></div>`;
       container.appendChild(pg);
-      const p = { el: pg, body: pg.querySelector('.pg-body') };
+      const p = { el: pg, box: pg.querySelector('.pg-body'), body: pg.querySelector('.pg-in') };
       pages.push(p); return p;
     };
-    const over = (p) => p.body.scrollHeight > p.body.clientHeight + 1;
+    const over = (p) => p.box.scrollHeight > p.box.clientHeight + 1;
     let page = newPage();
     const shell = (blk, first) => {
       const c = blk.cloneNode(true);
@@ -316,13 +334,18 @@
         page.body.appendChild(blk);
       }
     }
+    const addAuth = (p) => {
+      p.el.insertAdjacentHTML('beforeend', `<div class="auth-wrap">${authBand(opts.company)}</div>`);
+      const h = p.el.querySelector('.auth-wrap').getBoundingClientRect().height / (parseFloat(getComputedStyle(container).zoom) || 1);
+      p.box.style.bottom = `calc(var(--fh) + 40px * var(--s) + ${Math.ceil(h) + 8}px)`;
+    };
+    const dropAuth = (p) => { p.el.querySelector('.auth-wrap').remove(); p.box.style.bottom = ''; };
     if (opts.auth) {
       const last = pages[pages.length - 1];
-      last.el.classList.add('has-auth');
-      last.el.insertAdjacentHTML('beforeend', authBand(opts.company));
+      addAuth(last);
       if (over(last)) {
-        last.el.classList.remove('has-auth'); last.el.querySelector('.auth').remove();
-        const p = newPage(); p.el.classList.add('has-auth'); p.el.insertAdjacentHTML('beforeend', authBand(opts.company));
+        dropAuth(last);
+        const p = newPage(); addAuth(p);
         const moved = [];
         // carry at least the last block over, so the band never sits on a page of its own
         do {
@@ -335,5 +358,5 @@
     return pages.length;
   }
 
-  Object.assign(A, { esc, money, fmtDate, words, fill, newData, compute, renderBlocks, paginate, tlv, zatcaTimestamp, blankRow, isoDate, PAGE_H });
+  Object.assign(A, { SIZES, esc, money, fmtDate, words, fill, newData, compute, renderBlocks, paginate, tlv, zatcaTimestamp, blankRow, isoDate });
 })();

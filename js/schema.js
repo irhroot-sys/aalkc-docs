@@ -545,8 +545,8 @@
     ] },
     { id: 'payslip', n: 45, g: G.hr, en: 'Payslip', ar: 'قسيمة الراتب', p: 'PS', blocks: [
       meta([T('no', 'Payslip No.', 'رقم القسيمة', '{auto}'), T('period', 'Pay Period', 'فترة الراتب', 'December 2026'), D('pay_date', 'Pay Date', 'تاريخ الصرف'), T('days', 'Days Worked', 'أيام العمل', '30')]),
-      employee([T('iban', 'IBAN', 'الآيبان')]),
-      fs('earn', 'Earnings', 'المستحقات', [['Basic salary'], ['Housing allowance'], ['Transport allowance'], ['Overtime']]),
+      sec('Employee', 'الموظف', [T('emp_name', 'Employee Name', 'اسم الموظف'), T('emp_id', 'Employee No.', 'الرقم الوظيفي'), T('emp_iqama', 'ID / Iqama No.', 'رقم الهوية / الإقامة'), T('emp_title', 'Job Title', 'المسمى الوظيفي'), T('emp_dept', 'Department', 'القسم'), T('iban', 'IBAN', 'الآيبان')]),
+      fs('earn', 'Earnings', 'المستحقات', [['Basic salary'], ['Housing allowance'], ['Transport allowance']]),
       fs('ded', 'Deductions', 'الاستقطاعات', [['GOSI (employee share)'], ['Absence'], ['Loan / advance']]),
       calc('', '', [{ en: 'Net Pay', ar: 'صافي الراتب', v: (s) => s.earn - s.ded, strong: true, words: true }]),
       sigs([{ en: 'HR / Payroll', ar: 'الموارد البشرية' }, { en: 'Employee', ar: 'الموظف', name: '{emp_name}' }]),
@@ -570,6 +570,14 @@
       sigs([{ en: 'Received by Employee (name, signature, date)', ar: 'استلام الموظف', name: '{emp_name}' }]),
     ] },
   ];
+
+  // Default page size per document (A4 portrait unless listed). Each document
+  // can still be switched to another size from its form.
+  const SIZE = {
+    receipt: 'A5', 'payment-voucher': 'A5', payslip: 'A5', 'delivery-note': 'A5',
+    'company-profile': 'A4L', 'payroll-register': 'A4L', 'general-ledger': 'A4L', 'budget-plan': 'A4L', 'packing-list': 'A4L',
+  };
+  D48.forEach((d) => { d.size = SIZE[d.id] || 'A4'; });
 
   window.AALKC = window.AALKC || {};
   window.AALKC.DOCS = D48;
