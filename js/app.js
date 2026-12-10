@@ -110,6 +110,10 @@
         ${['signatureImg', 'stampImg'].map((k) => `<div class="fld"><span>${k === 'stampImg' ? 'Company stamp' : 'Signatory signature'} (PNG with transparent background works best)</span><div class="imgbox">${company[k] ? `<img src="${esc(company[k])}" alt="">` : '<span class="status">None</span>'}</div><div style="display:flex;gap:6px"><label class="btn sm">Choose image…<input type="file" accept="image/png,image/jpeg" data-img="${k}" hidden></label>${company[k] ? `<button class="btn sm danger" data-clear="${k}">Remove</button>` : ''}</div></div>`).join('')}
         <p class="hint">Kept only in this browser on this Mac. They print in the company authorization band and on company signature blocks when "Company signature &amp; stamp" is ticked on a document.</p>
       </div></details>
+      <details class="fs" open><summary>Verification key <span class="ar-txt">مفتاح التحقق</span></summary><div class="fs-body one">
+        <p class="hint" style="margin:0">Documents carry a QR that opens verify.aalkc.com and proves they were signed here. This browser holds its own private signing key; it never leaves this Mac. For the QR to show "verified", export the public key and add its entry to the verifier's <code>trusted-keys.json</code> (keep the existing entries), then redeploy the site. Export again whenever the company name, VAT or C.R. above changes.</p>
+        <div style="display:flex;gap:8px;align-items:center"><button class="btn" id="vk-export">Export verification key</button><span class="status" id="vk-id">Public key: loading…</span></div>
+      </div></details>
       <details class="fs" open><summary>Backup <span class="ar-txt">النسخ الاحتياطي</span></summary><div class="fs-body one">
         <p class="hint" style="margin:0">Everything is stored in this browser only (${docs.length} saved document${docs.length === 1 ? '' : 's'}). Export a backup file regularly; import it to restore or move to another browser.</p>
         <div style="display:flex;gap:8px"><button class="btn" id="bk-export">Export backup</button><label class="btn">Import backup…<input type="file" accept="application/json,.json" id="bk-import" hidden></label></div>
@@ -123,6 +127,13 @@
       if (e.target.id === 'bk-import' && e.target.files[0]) importBackup(e.target.files[0]);
     };
     $('#bk-export').onclick = exportBackup;
+    A.verify.getKey().then((k) => { const el = $('#vk-id'); if (el) el.textContent = 'Public key: ' + k.publicKey.slice(0, 16) + '…'; })
+      .catch(() => { const el = $('#vk-id'); if (el) el.textContent = 'This browser cannot create a signing key.'; });
+    $('#vk-export').onclick = async () => {
+      const json = await A.verify.exportKey(company);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' }));
+      a.download = 'aalkc-docs-verification-key.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
   }
 
   function shrinkImage(file, max) {
@@ -204,6 +215,7 @@
     h += fs('Document', 'المستند', `${hasNo ? '' : `<label class="fld"><span>Document No.</span><input data-k="no" value="${esc(d.no)}"></label>`}
       <label class="fld"><span>Page size</span><select data-k="_size" aria-label="Page size">${Object.entries(A.SIZES).map(([k, z]) => `<option value="${k}"${(d._size || def.size) === k ? ' selected' : ''}>${esc(z.label)}${k === def.size ? ' (default)' : ''}</option>`).join('')}</select></label>
       <label class="chk"><input type="checkbox" data-opt="_letterhead"${d._letterhead ? ' checked' : ''}> Print on AALKC letterhead</label>
+      ${A.verify.supports(def) ? `<label class="chk"><input type="checkbox" data-opt="_verify"${d._verify !== false ? ' checked' : ''}> Verification QR (verify.aalkc.com)</label>` : ''}
       <label class="chk"><input type="checkbox" data-opt="_auth"${d._auth ? ' checked' : ''}> Company signature &amp; stamp${company.signatureImg || company.stampImg ? '' : ' <a href="#/company">(add images)</a>'}</label>`);
     def.blocks.forEach((b) => {
       switch (b.type) {
@@ -277,11 +289,25 @@
     const def = byId[current.type]; const d = current.data;
     const pages = $('#pages'); if (!pages) return;
     pages.style.zoom = 1;
-    A.paginate(pages, A.renderBlocks(def, d, company), { letterhead: d._letterhead, auth: d._auth, size: d._size || def.size, company, no: d.no });
+    let qr = null;
+    if (A.verify.supports(def) && d._verify !== false) {
+      const f = A.verify.fields(def, d, company, partyOf);
+      const url = A.verify.cached(f);
+      if (url) qr = A.verify.qrSvg(url);
+      else {
+        qr = 'pending';
+        const doc = current;
+        A.verify.sign(f).then(() => { if (current === doc) renderPreview(); }).catch((e) => { console.warn('Signing failed', e); });
+      }
+    }
+    A.paginate(pages, A.renderBlocks(def, d, company), { letterhead: d._letterhead, auth: d._auth, qr, size: d._size || def.size, company, no: d.no });
     applyZoom();
   }
-  function printDoc() {
+  async function printDoc() {
     const def = byId[current.type]; const old = document.title;
+    if (A.verify.supports(def) && current.data._verify !== false) {
+      try { await A.verify.sign(A.verify.fields(def, current.data, company, partyOf)); } catch (e) { alert('The verification QR could not be signed in this browser. Untick "Verification QR" to print without it.'); return; }
+    }
     document.title = `${current.data.no || ''} ${def.short || def.en}`.trim();
     renderPreview(); $('#pages').style.zoom = 1;
     window.print();

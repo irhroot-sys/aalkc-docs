@@ -82,7 +82,7 @@
   }
   function blankRow(cols) { const r = {}; cols.forEach((c) => { if (c.def !== undefined) r[c.k] = c.def; }); return r; }
   function newData(def, company, autoNo) {
-    const d = { _letterhead: true, _auth: !!def.auth, _size: def.size || 'A4' };
+    const d = { _letterhead: true, _auth: !!def.auth, _verify: true, _size: def.size || 'A4' };
     const fields = (fs) => fs.forEach((f) => { d[f.k] = resolveDefault(f.def, company, autoNo); });
     def.blocks.forEach((b) => {
       if (b.fields) fields(b.fields);
@@ -266,8 +266,10 @@
     return renderTitle(def, d) + def.blocks.map((b) => renderBlock(b, def, d, calc, co)).join('');
   }
 
-  function authBand(co) {
-    return `<div class="auth"><div class="auth-l"><div class="auth-for">${bi('For ' + (co.nameEn || ''), co.nameAr ? 'عن ' + co.nameAr : '')}</div><div class="auth-sig">${co.signatureImg ? `<img src="${esc(co.signatureImg)}" alt="">` : ''}</div><div class="auth-name">${esc(co.signatory || '')}</div><div class="auth-title">${esc(co.signatoryTitle || '')}</div></div><div class="auth-r">${co.stampImg ? `<img src="${esc(co.stampImg)}" alt="">` : ''}</div></div>`;
+  function authBand(co, auth, qr) {
+    const q = qr ? `<div class="auth-qr">${qr === 'pending' ? '<div class="qr-wait">Signing…</div>' : qr}<div class="qr-cap"><span class="en">Scan to verify</span><span class="ar" lang="ar" dir="rtl">امسح للتحقق</span><span>verify.aalkc.com</span></div></div>` : '';
+    if (!auth) return `<div class="auth only-qr"><div></div>${q}</div>`;
+    return `<div class="auth"><div class="auth-l"><div class="auth-for">${bi('For ' + (co.nameEn || ''), co.nameAr ? 'عن ' + co.nameAr : '')}</div><div class="auth-sig">${co.signatureImg ? `<img src="${esc(co.signatureImg)}" alt="">` : ''}</div><div class="auth-name">${esc(co.signatory || '')}</div><div class="auth-title">${esc(co.signatoryTitle || '')}</div></div>${q}<div class="auth-r">${co.stampImg ? `<img src="${esc(co.stampImg)}" alt="">` : ''}</div></div>`;
   }
 
   // ---- pagination ---------------------------------------------------------
@@ -335,12 +337,12 @@
       }
     }
     const addAuth = (p) => {
-      p.el.insertAdjacentHTML('beforeend', `<div class="auth-wrap">${authBand(opts.company)}</div>`);
+      p.el.insertAdjacentHTML('beforeend', `<div class="auth-wrap">${authBand(opts.company, opts.auth, opts.qr)}</div>`);
       const h = p.el.querySelector('.auth-wrap').getBoundingClientRect().height / (parseFloat(getComputedStyle(container).zoom) || 1);
       p.box.style.bottom = `calc(var(--fh) + 40px * var(--s) + ${Math.ceil(h) + 8}px)`;
     };
     const dropAuth = (p) => { p.el.querySelector('.auth-wrap').remove(); p.box.style.bottom = ''; };
-    if (opts.auth) {
+    if (opts.auth || opts.qr) {
       const last = pages[pages.length - 1];
       addAuth(last);
       if (over(last)) {

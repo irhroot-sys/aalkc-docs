@@ -35,6 +35,15 @@ The letterhead is drawn from three pieces cut from the original artwork (`assets
 
 Click **Print / Save PDF**. The page size is sent to the print dialog automatically; keep margins **None** and scale **100%**. In Safari choose **PDF › Save as PDF**; in Chrome choose **Save as PDF** as the destination. The file name defaults to the document number and type.
 
+## Verification QR (verify.aalkc.com)
+
+Every document except the tax invoice and credit/debit notes (those carry the ZATCA QR instead) gets a signed QR in the authorization band. Scanning it opens `https://verify.aalkc.com/#r=...`, the existing verification site (protocol v3: ECDSA P-256 over SHA-256 of the document's key fields).
+
+- The signing key is created once in this browser and stored non-exportable in IndexedDB. Changing a signed field after printing makes the old QR fail.
+- Receipts, quotations and payment vouchers use the verifier's existing `receipt`, `quotation` and `voucher` kinds. Other types use the `document` kind, which the verifier must support (see `ReceiptVerificationWebsite`).
+- To make the site trust this browser's key: **Company profile › Export verification key**, merge the entry into the verifier's `trusted-keys.json` (keep the existing keys), then republish the site. The entry is tied to the company name, VAT and CR, so export it again after changing any of them.
+- Turn the QR off per document with **Verification QR** in the Document section.
+
 ## Backup
 
 Data lives in the browser's local storage, so clearing website data deletes it. Use **Company profile › Export backup** regularly. **Import backup** restores it or moves it to another browser or Mac.
@@ -47,6 +56,7 @@ css/app.css         app UI
 css/doc.css         A4 document and print styles
 js/schema.js        the 48 document definitions (fields, tables, clauses, formulas)
 js/render.js        calculations, rendering, A4 pagination, ZATCA QR
+js/sign.js          signing key and verify.aalkc.com QR tokens
 js/app.js           routing, storage, forms, preview, backup
 assets/             letterhead pieces, fonts (Barlow, Noto Kufi Arabic), riyal symbol, QR library (MIT)
 tests/smoke.js      opens every document type and checks for errors and page overflow

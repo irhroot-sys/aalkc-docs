@@ -128,6 +128,13 @@
 .page .auth-name { font-size: 10px; font-weight: 700; letter-spacing: .6px; border-top: 1px solid var(--navy); padding-top: 2px; min-width: 210px; }
 .page .auth-title { font-size: 9.5px; color: var(--muted); }
 .page .auth-r img { max-height: 92px; max-width: 150px; }
+.page .auth.only-qr { border-top: 0; }
+.page .auth-qr { display: flex; align-items: flex-end; gap: 8px; margin-left: auto; margin-right: 18px; }
+.page .auth.only-qr .auth-qr { margin-right: 0; }
+.page .auth-qr svg, .page .qr-wait { width: calc(118px / var(--cz)); height: calc(118px / var(--cz)); display: block; } /* about 31 mm on paper at any size */
+.page .qr-wait { border: 1px dashed var(--silver); font-size: 9px; color: var(--muted); display: flex; align-items: center; justify-content: center; }
+.page .qr-cap { display: flex; flex-direction: column; font-size: 8.5px; color: var(--muted); line-height: 1.35; }
+.page .qr-cap .en { font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--navy); }
 
 @media print {
   .page { width: var(--pw) !important; height: var(--ph) !important; break-after: page; page-break-after: always; box-shadow: none !important; margin: 0 !important; zoom: 1 !important; }
